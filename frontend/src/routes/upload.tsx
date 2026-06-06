@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Check, CloudUpload, File as FileIcon, Pause, X, Zap } from "lucide-react";
@@ -6,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 
 export const Route = createFileRoute("/upload")({
   component: UploadPage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Upload Studio — Streamforge" }] }),
 });
 

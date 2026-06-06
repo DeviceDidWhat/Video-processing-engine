@@ -1,10 +1,12 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import {
-  Bell, Compass, Film, Flame, Home, LayoutDashboard, Search, Settings,
-  ShieldCheck, Upload, User, Video, Sparkles, Activity,
+  Bell, Compass, Film, Flame, Home, LayoutDashboard, LogOut, Search, Settings,
+  ShieldCheck, Upload, User, Sparkles, Activity,
 } from "lucide-react";
 import { type ReactNode } from "react";
+import { useAuth } from "@/lib/auth";
+import { toast } from "sonner";
 
 const navMain = [
   { to: "/feed", label: "Home", icon: Home },
@@ -58,8 +60,28 @@ function NavItem({ to, label, icon: Icon, active }: { to: string; label: string;
   );
 }
 
+/** Get up to 2 uppercase initials from a username or email */
+function getInitials(user: { username?: string; email?: string } | null): string {
+  const name = user?.username ?? user?.email ?? "?";
+  return name
+    .split(/[\s._@-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+}
+
 export function Sidebar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success("Signed out successfully");
+    navigate({ to: "/login", search: {} });
+  };
+
   return (
     <aside className="hidden lg:flex w-64 shrink-0 flex-col gap-6 py-6 px-4 border-r border-border/60 bg-sidebar sticky top-0 h-screen">
       <Brand />
@@ -77,18 +99,48 @@ export function Sidebar() {
           <NavItem key={n.label} to={n.to} label={n.label} icon={n.icon} active={path.startsWith(n.to)} />
         ))}
       </nav>
-      <div className="mt-auto glass rounded-2xl p-4">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-accent" /> Streamforge Pro</div>
-        <div className="mt-1 text-sm font-medium">Unlock 4K transcoding</div>
-        <button className="mt-3 w-full text-xs font-medium py-2 rounded-lg bg-[image:var(--gradient-primary)] text-primary-foreground">
-          Upgrade
-        </button>
-      </div>
+
+      {user ? (
+        <div className="mt-auto glass rounded-2xl p-4">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="h-8 w-8 rounded-xl bg-[image:var(--gradient-primary)] grid place-items-center text-xs font-bold text-primary-foreground shrink-0">
+              {getInitials(user)}
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-medium truncate">{user.username}</div>
+              <div className="text-[10px] text-muted-foreground truncate">{user.email}</div>
+            </div>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 text-xs font-medium py-2 rounded-lg bg-secondary/60 hover:bg-secondary text-muted-foreground hover:text-foreground transition"
+          >
+            <LogOut className="h-3.5 w-3.5" /> Sign out
+          </button>
+        </div>
+      ) : (
+        <div className="mt-auto glass rounded-2xl p-4">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-accent" /> Streamforge Pro</div>
+          <div className="mt-1 text-sm font-medium">Unlock 4K transcoding</div>
+          <Link to="/login" search={{}} className="mt-3 w-full text-xs font-medium py-2 rounded-lg bg-[image:var(--gradient-primary)] text-primary-foreground flex items-center justify-center">
+            Sign in
+          </Link>
+        </div>
+      )}
     </aside>
   );
 }
 
 export function Topbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    toast.success("Signed out successfully");
+    navigate({ to: "/login", search: {} });
+  };
+
   return (
     <header className="sticky top-0 z-40 glass-strong border-b border-border/60">
       <div className="flex items-center gap-3 px-4 lg:px-6 h-16">
@@ -110,9 +162,37 @@ export function Topbar() {
           <Bell className="h-4 w-4" />
           <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-accent" />
         </button>
-        <Link to="/profile" className="h-10 w-10 grid place-items-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground text-sm font-semibold">
-          NR
-        </Link>
+        {user ? (
+          <div className="relative group">
+            <button className="h-10 w-10 grid place-items-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground text-sm font-semibold">
+              {getInitials(user)}
+            </button>
+            {/* Dropdown */}
+            <div className="absolute right-0 top-12 w-44 glass rounded-xl p-1 border border-border/60 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all shadow-[var(--shadow-soft)] z-50">
+              <Link to="/profile" className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition">
+                <User className="h-4 w-4" /> Profile
+              </Link>
+              <Link to="/admin" className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-secondary/40 transition">
+                <Settings className="h-4 w-4" /> Settings
+              </Link>
+              <div className="h-px bg-border/60 my-1" />
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-destructive hover:bg-destructive/10 transition"
+              >
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <Link
+            to="/login"
+          search={{}}
+            className="h-10 px-4 grid place-items-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground text-sm font-medium"
+          >
+            Sign in
+          </Link>
+        )}
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { CheckCircle2, Edit3, Link2, MapPin } from "lucide-react";
@@ -8,6 +9,7 @@ import { VIDEOS } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Nova Reyes — Streamforge" }] }),
 });
 
@@ -52,7 +54,7 @@ function ProfilePage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`relative px-4 py-3 text-sm transition ${tab===t?"text-foreground":"text-muted-foreground hover:text-foreground"}`}
+            className={`relative px-4 py-3 text-sm transition ${tab === t ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t}
             {tab === t && <motion.div layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-[image:var(--gradient-primary)] rounded-full" />}
@@ -72,7 +74,7 @@ function ProfilePage() {
               <div key={p} className="rounded-2xl p-6 glass">
                 <div className={`aspect-video rounded-xl bg-gradient-to-br ${mine[i].thumbnail} mb-4`} />
                 <div className="font-medium">{p}</div>
-                <div className="text-xs text-muted-foreground mt-1">{8 + i*3} videos · updated this week</div>
+                <div className="text-xs text-muted-foreground mt-1">{8 + i * 3} videos · updated this week</div>
               </div>
             ))}
           </div>

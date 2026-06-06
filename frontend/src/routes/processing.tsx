@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { motion } from "motion/react";
 import { AlertTriangle, CheckCircle2, Clock, Loader2, RotateCw } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
@@ -8,6 +9,7 @@ import { ResolutionBadge } from "@/components/video-card";
 
 export const Route = createFileRoute("/processing")({
   component: ProcessingPage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Processing Dashboard — Streamforge" }] }),
 });
 

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Flame, Sparkles, TrendingUp } from "lucide-react";
@@ -8,6 +9,7 @@ import { CATEGORIES, VIDEOS } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/feed")({
   component: FeedPage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Home Feed — Streamforge" }] }),
 });
 

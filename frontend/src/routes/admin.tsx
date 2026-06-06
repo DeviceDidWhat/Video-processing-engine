@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { motion } from "motion/react";
 import { Activity, AlertOctagon, CheckCircle2, Cpu, Server, Zap } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import { THROUGHPUT, WORKERS } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Admin Monitoring — Streamforge" }] }),
 });
 

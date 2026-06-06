@@ -37,7 +37,7 @@ function Index() {
             <Link to="/admin" className="hover:text-foreground transition">Dashboard</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="h-9 px-4 grid place-items-center rounded-lg text-sm text-muted-foreground hover:text-foreground transition">Sign in</Link>
+            <Link to="/login" search={{}} className="h-9 px-4 grid place-items-center rounded-lg text-sm text-muted-foreground hover:text-foreground transition">Sign in</Link>
             <Link to="/feed" className="h-9 px-4 grid place-items-center rounded-lg text-sm font-medium bg-[image:var(--gradient-primary)] text-primary-foreground shadow-[var(--shadow-glow)]">
               Launch app
             </Link>
@@ -242,7 +242,7 @@ function Index() {
             <h2 className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight">Ready to ship video at scale?</h2>
             <p className="mt-4 text-muted-foreground max-w-xl mx-auto">Free tier includes 100 GB of transcoding and unlimited streaming for the first 30 days.</p>
             <div className="mt-8 inline-flex gap-3">
-              <Link to="/login" className="h-12 px-6 grid place-items-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground font-medium shadow-[var(--shadow-glow)]">Create account</Link>
+              <Link to="/login" search={{}} className="h-12 px-6 grid place-items-center rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground font-medium shadow-[var(--shadow-glow)]">Create account</Link>
               <Link to="/feed" className="h-12 px-6 grid place-items-center rounded-xl glass text-foreground font-medium">Browse demo</Link>
             </div>
           </div>

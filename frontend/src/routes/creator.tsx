@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/route-guard";
 import { motion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, DollarSign, Eye, ThumbsUp, Users } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import { ResolutionBadge } from "@/components/video-card";
 
 export const Route = createFileRoute("/creator")({
   component: CreatorPage,
+  beforeLoad: requireAuth,
   head: () => ({ meta: [{ title: "Creator Studio — Streamforge" }] }),
 });
 
